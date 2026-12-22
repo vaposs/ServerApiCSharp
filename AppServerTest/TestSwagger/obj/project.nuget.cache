@@ -1,15 +1,18 @@
 {
   "version": 2,
-  "dgSpecHash": "TshIvWGHr7M=",
+  "dgSpecHash": "FOGINVJGrGk=",
   "success": true,
   "projectFilePath": "/Users/walter/Desktop/test/ServerApiCSharp/AppServerTest/TestSwagger/TestSwagger.csproj",
   "expectedPackageFiles": [
-    "/Users/walter/.nuget/packages/microsoft.extensions.apidescription.server/11.0.0/microsoft.extensions.apidescription.server.11.0.0.nupkg.sha512",
-    "/Users/walter/.nuget/packages/microsoft.openapi/3.11.0/microsoft.openapi.3.11.0.nupkg.sha512",
-    "/Users/walter/.nuget/packages/swashbuckle.aspnetcore/11.0.1/swashbuckle.aspnetcore.11.0.1.nupkg.sha512",
-    "/Users/walter/.nuget/packages/swashbuckle.aspnetcore.swagger/11.0.1/swashbuckle.aspnetcore.swagger.11.0.1.nupkg.sha512",
-    "/Users/walter/.nuget/packages/swashbuckle.aspnetcore.swaggergen/11.0.1/swashbuckle.aspnetcore.swaggergen.11.0.1.nupkg.sha512",
-    "/Users/walter/.nuget/packages/swashbuckle.aspnetcore.swaggerui/11.0.1/swashbuckle.aspnetcore.swaggerui.11.0.1.nupkg.sha512"
+    "/Users/walter/.nuget/packages/microsoft.extensions.apidescription.server/6.0.5/microsoft.extensions.apidescription.server.6.0.5.nupkg.sha512",
+    "/Users/walter/.nuget/packages/microsoft.openapi/1.6.22/microsoft.openapi.1.6.22.nupkg.sha512",
+    "/Users/walter/.nuget/packages/swashbuckle.aspnetcore/7.2.0/swashbuckle.aspnetcore.7.2.0.nupkg.sha512",
+    "/Users/walter/.nuget/packages/swashbuckle.aspnetcore.swagger/7.2.0/swashbuckle.aspnetcore.swagger.7.2.0.nupkg.sha512",
+    "/Users/walter/.nuget/packages/swashbuckle.aspnetcore.swaggergen/7.2.0/swashbuckle.aspnetcore.swaggergen.7.2.0.nupkg.sha512",
+    "/Users/walter/.nuget/packages/swashbuckle.aspnetcore.swaggerui/7.2.0/swashbuckle.aspnetcore.swaggerui.7.2.0.nupkg.sha512",
+    "/Users/walter/.nuget/packages/microsoft.netcore.app.ref/10.0.16/microsoft.netcore.app.ref.10.0.16.nupkg.sha512",
+    "/Users/walter/.nuget/packages/microsoft.aspnetcore.app.ref/10.0.16/microsoft.aspnetcore.app.ref.10.0.16.nupkg.sha512",
+    "/Users/walter/.nuget/packages/microsoft.netcore.app.host.osx-arm64/10.0.16/microsoft.netcore.app.host.osx-arm64.10.0.16.nupkg.sha512"
   ],
   "logs": []
 }
