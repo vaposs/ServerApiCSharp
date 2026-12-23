@@ -24,16 +24,30 @@ namespace server
             
             
             // ENDPOINTS -------------------------------------------------------------------------------------------------------
-            app.MapGet("/invite", serverResponse.Invite);
+            //app.MapGet("/invite", serverResponse.Invite);
 
-            app.MapGet("/summ", serverResponse.Summ);
+            //app.MapGet("/summ", serverResponse.Summ);
 
-            app.MapPost("/addUser", serverResponse.AddUser);
+            //app.MapPost("/addUser", serverResponse.AddUser);
 
-            app.MapGet("/showAllUsers", serverResponse.ShowU);
+            //app.MapGet("/showAllUsers", serverResponse.ShowU);
 
-            app.MapGet("/showAllPlayers", serverResponse.ShowP);
+            //app.MapGet("/showAllPlayers", serverResponse.ShowP);
             //---------------------------------------------------------------------------------------------------------------- 
+            
+            // Глава 5: добавление новых точек - порядок такой же как и в README
+            
+            app.MapGet("/users", serverResponse.GetUsers);
+
+            app.MapGet("/users/{uui:int}", serverResponse.GetUserByUUI);
+
+            app.MapPost("/users", serverResponse.AddUser);
+
+            app.MapPut("/users/{uui:int}", serverResponse.ReplaceUser);
+
+            app.MapPatch("/users/{uui:int}", serverResponse.PatchUser);
+
+            app.MapDelete("/users/{uui:int}", serverResponse.DeleteUser);
 
             /*
             app.MapGet("/lambda", () => "ламбда выражения");
@@ -100,6 +114,73 @@ namespace server
                     return 0.ToString();
             }
         }
+    
+        // Глава 5: добавление новых методов - порядок такой же как и в README
+
+        public List<User> GetUsers()
+        {
+            return _users;
+        }
+
+        public User? GetUserByUUI(int uui)
+        {
+            User tempUser = _users.FirstOrDefault(u => u.UUI == uui);
+
+            if(tempUser != null)
+            {
+                return tempUser;
+            }
+
+            return null;
+        }
+
+        public void AddNewUser(string name, int uui)
+        {
+            _users.Add(new User(name, uui));
+        } 
+
+        public string ReplaceUser(string name, int uui)
+        {
+            User tempUser = _users.FirstOrDefault(user => user.UUI == uui);
+
+            if(tempUser is null)
+            {
+                return $"Пользователя с имя={name} и uui={uui} несуществует!";
+            }
+            else if(string.IsNullOrWhiteSpace(name))
+            {
+                return $"Пустой аргумент name=\"{name}\"";
+            }
+
+            tempUser.Raplace(name, uui);
+            
+            return $"Данные пользователя обновленны, name ={name}, uui={uui}";
+        }
+    
+        public string PatchUser(string? name, int? uui )
+        {
+            User tempUser = _users.FirstOrDefault(u => u.UUI == uui);
+
+            if(tempUser is null)
+            {
+                return $"Пользователя с имя={name} и uui={uui} несуществует!";
+            }
+            else if(string.IsNullOrWhiteSpace(name))
+            {
+                return $"Пустой аргумент name=\"{name}\"";
+            }
+
+            tempUser.Patch(name, uui);
+
+            return $"Данные пользователя обновленны, name ={name}, uui={uui}";
+        }
+    
+        public string DeleteUser(int uui)
+        {
+            int countRemove = _users.RemoveAll(u => u.UUI == uui);
+
+            return countRemove == 0 ? $"Пользователя с uui={uui} несуществует!" : $"Пользователь с uui={uui} удален";
+        }
     }
 
     class User
@@ -118,6 +199,31 @@ namespace server
             else
             {
                 UUI = 0;
+            }
+        }
+
+        public User(string name, int uui)
+        {
+            Name = name;
+            UUI = uui;
+        }
+
+        public void Raplace(string name, int uui)
+        {
+            Name = name;
+            UUI = uui;
+        }
+
+        public void Patch(string? name, int? uui)
+        {
+            if(name != null)
+            {
+                Name = name;
+            }
+
+            if(uui != UUI)
+            {
+                UUI = uui.Value;
             }
         }
     }
@@ -146,27 +252,3 @@ namespace server
     }
     */
 }
-
-
-
-/*
-
-            // ТЕСТИРОВАНИЕ HTML
-
-            // ТЕСТИРОВАНИЕ HTML -16
-            builder.Services.AddCors(options =>
-            {
-                options.AddDefaultPolicy(policy =>
-                {
-                    policy.AllowAnyOrigin()
-                          .AllowAnyMethod()
-                          .AllowAnyHeader();
-                });
-            });
-            // --------
-            app.UseCors();
-            // --------
-
-
-
-*/
