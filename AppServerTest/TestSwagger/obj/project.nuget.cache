@@ -1,18 +1,24 @@
 {
   "version": 2,
-  "dgSpecHash": "FOGINVJGrGk=",
+  "dgSpecHash": "W/ATfkqi+ro=",
   "success": true,
   "projectFilePath": "/Users/walter/Desktop/test/ServerApiCSharp/AppServerTest/TestSwagger/TestSwagger.csproj",
   "expectedPackageFiles": [
+    "/Users/walter/.nuget/packages/microsoft.entityframeworkcore/10.0.0/microsoft.entityframeworkcore.10.0.0.nupkg.sha512",
+    "/Users/walter/.nuget/packages/microsoft.entityframeworkcore.abstractions/10.0.0/microsoft.entityframeworkcore.abstractions.10.0.0.nupkg.sha512",
+    "/Users/walter/.nuget/packages/microsoft.entityframeworkcore.analyzers/10.0.0/microsoft.entityframeworkcore.analyzers.10.0.0.nupkg.sha512",
+    "/Users/walter/.nuget/packages/microsoft.entityframeworkcore.relational/10.0.0/microsoft.entityframeworkcore.relational.10.0.0.nupkg.sha512",
     "/Users/walter/.nuget/packages/microsoft.extensions.apidescription.server/6.0.5/microsoft.extensions.apidescription.server.6.0.5.nupkg.sha512",
     "/Users/walter/.nuget/packages/microsoft.openapi/1.6.22/microsoft.openapi.1.6.22.nupkg.sha512",
+    "/Users/walter/.nuget/packages/npgsql/10.0.0/npgsql.10.0.0.nupkg.sha512",
+    "/Users/walter/.nuget/packages/npgsql.entityframeworkcore.postgresql/10.0.0/npgsql.entityframeworkcore.postgresql.10.0.0.nupkg.sha512",
     "/Users/walter/.nuget/packages/swashbuckle.aspnetcore/7.2.0/swashbuckle.aspnetcore.7.2.0.nupkg.sha512",
     "/Users/walter/.nuget/packages/swashbuckle.aspnetcore.swagger/7.2.0/swashbuckle.aspnetcore.swagger.7.2.0.nupkg.sha512",
     "/Users/walter/.nuget/packages/swashbuckle.aspnetcore.swaggergen/7.2.0/swashbuckle.aspnetcore.swaggergen.7.2.0.nupkg.sha512",
     "/Users/walter/.nuget/packages/swashbuckle.aspnetcore.swaggerui/7.2.0/swashbuckle.aspnetcore.swaggerui.7.2.0.nupkg.sha512",
-    "/Users/walter/.nuget/packages/microsoft.netcore.app.ref/10.0.16/microsoft.netcore.app.ref.10.0.16.nupkg.sha512",
     "/Users/walter/.nuget/packages/microsoft.aspnetcore.app.ref/10.0.16/microsoft.aspnetcore.app.ref.10.0.16.nupkg.sha512",
-    "/Users/walter/.nuget/packages/microsoft.netcore.app.host.osx-arm64/10.0.16/microsoft.netcore.app.host.osx-arm64.10.0.16.nupkg.sha512"
+    "/Users/walter/.nuget/packages/microsoft.netcore.app.host.osx-arm64/10.0.16/microsoft.netcore.app.host.osx-arm64.10.0.16.nupkg.sha512",
+    "/Users/walter/.nuget/packages/microsoft.netcore.app.ref/10.0.16/microsoft.netcore.app.ref.10.0.16.nupkg.sha512"
   ],
   "logs": []
 }

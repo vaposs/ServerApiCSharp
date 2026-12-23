@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
 
 namespace server
@@ -240,6 +241,11 @@ namespace server
             Name = name;
             Status = status;
         }
+    }
+
+    class AppDbContext: DbContext
+    {
+        public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) {}
     }
 
     /*
