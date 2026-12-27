@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+using System.Diagnostics;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
 
@@ -10,10 +12,14 @@ namespace server
             ServerResponse serverResponse = new ServerResponse();
 
             WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
-            
+
             // SWAGGER -------------------------------------------------------------------------------------------------------
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
+            //---------------------------------------------------------------------------------------------------------------- 
+
+            // Подключения БД -------------------------------------------------------------------------------------------------------
+            builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
             //---------------------------------------------------------------------------------------------------------------- 
 
             WebApplication app = builder.Build();
@@ -21,8 +27,13 @@ namespace server
             // SWAGGER -------------------------------------------------------------------------------------------------------
             app.UseSwagger();
             app.UseSwaggerUI(c => { c.SwaggerEndpoint("/swagger/v1/swagger.json", "TEST SWAGGER"); });
+            Atentions("Swagger подключен.", ConsoleColor.Green);
             //---------------------------------------------------------------------------------------------------------------- 
             
+            // Подключения БД -------------------------------------------------------------------------------------------------------
+            ConnectedDataBase(app);
+            //  -------------------------------------------------------------------------------------------------------
+
             
             // ENDPOINTS -------------------------------------------------------------------------------------------------------
             //app.MapGet("/invite", serverResponse.Invite);
@@ -59,6 +70,25 @@ namespace server
             */
             app.Run("http://0.0.0.0:5050");
         }
+
+        private static void ConnectedDataBase(WebApplication app)
+        {
+            using(IServiceScope scope = app.Services.CreateScope())
+            {
+                AppDbContext db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                bool canConnect = db.Database.CanConnect();
+                db.Database.Migrate();
+                Atentions($"Подключение к БД: {canConnect}.", ConsoleColor.Green);
+            }
+        }
+
+        private static void Atentions(string line, ConsoleColor color = ConsoleColor.Red)
+        {
+            Console.ForegroundColor = color;
+            Console.WriteLine(line);
+            Console.ResetColor();
+        }
+
         /*
         public static string LocalFunction()
         {
@@ -186,8 +216,14 @@ namespace server
 
     class User
     {
-        public string Name { get; private set; }
-        public int UUI { get; private set; }
+        [Key]
+        public string Name { get; set; }= "";
+        public int UUI { get; set; } 
+
+        public User()
+        {
+            
+        }
 
         public User(string name, string uui)
         {
@@ -246,8 +282,18 @@ namespace server
     class AppDbContext: DbContext
     {
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) {}
-    }
 
+        public DbSet<User> Users => Set<User>();
+        /*
+        // равнозначно !!!<public DbSet<User> Users => Set<User>();>!!!
+        public DbSet<User> users
+        {
+            get { return Set<User>(); } 
+        }
+        //или
+        public DbSet<User> users {get; set;} = null;
+        */
+    }
     /*
     class StaticServerResponse
     {

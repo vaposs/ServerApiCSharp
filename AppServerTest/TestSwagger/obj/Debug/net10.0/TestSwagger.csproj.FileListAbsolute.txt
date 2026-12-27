@@ -47,3 +47,8 @@
 /Users/walter/Desktop/test/ServerApiCSharp/AppServerTest/TestSwagger/obj/Debug/net10.0/TestSwagger.pdb
 /Users/walter/Desktop/test/ServerApiCSharp/AppServerTest/TestSwagger/obj/Debug/net10.0/TestSwagger.genruntimeconfig.cache
 /Users/walter/Desktop/test/ServerApiCSharp/AppServerTest/TestSwagger/obj/Debug/net10.0/ref/TestSwagger.dll
+/Users/walter/Desktop/test/ServerApiCSharp/AppServerTest/TestSwagger/bin/Debug/net10.0/Microsoft.EntityFrameworkCore.dll
+/Users/walter/Desktop/test/ServerApiCSharp/AppServerTest/TestSwagger/bin/Debug/net10.0/Microsoft.EntityFrameworkCore.Abstractions.dll
+/Users/walter/Desktop/test/ServerApiCSharp/AppServerTest/TestSwagger/bin/Debug/net10.0/Microsoft.EntityFrameworkCore.Relational.dll
+/Users/walter/Desktop/test/ServerApiCSharp/AppServerTest/TestSwagger/bin/Debug/net10.0/Npgsql.dll
+/Users/walter/Desktop/test/ServerApiCSharp/AppServerTest/TestSwagger/bin/Debug/net10.0/Npgsql.EntityFrameworkCore.PostgreSQL.dll
