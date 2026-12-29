@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Server API Client</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 24px;
+            color: #222;
+        }
+        h1 { text-align: center; margin-bottom: 8px; }
+        .subtitle { text-align: center; color: #666; margin-bottom: 24px; }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+        .card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+        .card h2 {
+            margin-top: 0;
+            font-size: 18px;
+            border-bottom: 2px solid #eef0f4;
+            padding-bottom: 8px;
+        }
+        label { display: block; margin: 10px 0 4px; font-size: 14px; color: #444; }
+        input, select {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #ccd2dc;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        button {
+            margin-top: 12px;
+            width: 100%;
+            padding: 10px;
+            background: #2b6cb0;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: background .2s;
+        }
+        button:hover { background: #245a94; }
+        button.danger { background: #b00020; }
+        button.danger:hover { background: #8a0019; }
+        button.secondary { background: #4a5568; }
+        button.secondary:hover { background: #3a4452; }
+        .result {
+            margin-top: 12px;
+            background: #f0f3f8;
+            border-radius: 6px;
+            padding: 10px;
+            font-family: Consolas, monospace;
+            font-size: 13px;
+            min-height: 24px;
+            white-space: pre-wrap;
+            word-break: break-word;
+            color: #1a365d;
+        }
+        .error { color: #b00020; }
+        .swagger-link {
+            display: block;
+            text-align: center;
+            margin-top: 28px;
+            color: #2b6cb0;
+            text-decoration: none;
+            font-size: 15px;
+        }
+        .swagger-link:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+<h1>Server API Client</h1>
+<p class="subtitle">Клиент для минимального API на <code>http://localhost:5050</code> (глава 6 — работа с БД)</p>
+
+<div class="grid">
+
+    <!-- GET /users -->
+    <div class="card">
+        <h2>GET /users</h2>
+        <button onclick="callGetUsers()">Показать всех пользователей</button>
+        <div class="result" id="getUsersResult">—</div>
+    </div>
+
+    <!-- GET /users/{id} -->
+    <div class="card">
+        <h2>GET /users/{id}</h2>
+        <label>id</label>
+        <input type="number" id="getUserId" placeholder="1">
+        <button onclick="callGetUserById()">Получить пользователя</button>
+        <div class="result" id="getUserByIdResult">—</div>
+    </div>
+
+    <!-- POST /users -->
+    <div class="card">
+        <h2>POST /users</h2>
+        <label>name</label>
+        <input type="text" id="addName" placeholder="Иван">
+        <label>uui</label>
+        <input type="number" id="addUui" placeholder="12345">
+        <button onclick="callAddUser()">Добавить пользователя</button>
+        <div class="result" id="addUserResult">—</div>
+    </div>
+
+    <!-- PUT /users/{id} -->
+    <div class="card">
+        <h2>PUT /users/{id}</h2>
+        <label>id</label>
+        <input type="number" id="putId" placeholder="1">
+        <label>name</label>
+        <input type="text" id="putName" placeholder="Пётр">
+        <label>uui</label>
+        <input type="number" id="putUui" placeholder="54321">
+        <button onclick="callReplaceUser()">Заменить пользователя</button>
+        <div class="result" id="replaceUserResult">—</div>
+    </div>
+
+    <!-- PATCH /users/{id} -->
+    <div class="card">
+        <h2>PATCH /users/{id}</h2>
+        <label>id</label>
+        <input type="number" id="patchId" placeholder="1">
+        <label>name (необязательно)</label>
+        <input type="text" id="patchName" placeholder="Новое имя">
+        <label>uui (необязательно)</label>
+        <input type="number" id="patchUui" placeholder="99999">
+        <button onclick="callPatchUser()">Частично обновить</button>
+        <div class="result" id="patchUserResult">—</div>
+    </div>
+
+    <!-- DELETE /users/{id} -->
+    <div class="card">
+        <h2>DELETE /users/{id}</h2>
+        <label>id</label>
+        <input type="number" id="deleteId" placeholder="1">
+        <button class="danger" onclick="callDeleteUser()">Удалить пользователя</button>
+        <div class="result" id="deleteUserResult">—</div>
+    </div>
+
+</div>
+
+<a class="swagger-link" href="http://localhost:5050/swagger" target="_blank">
+    Открыть Swagger UI →
+</a>
+
+<script>
+const BASE = '';
+
+async function request(url, options) {
+    const res = await fetch(BASE + url, options);
+    const text = await res.text();
+    if (!res.ok) {
+        throw new Error('HTTP ' + res.status + (text ? ' — ' + text : ''));
+    }
+    return { res, text };
+}
+
+function show(id, text, isError) {
+    const el = document.getElementById(id);
+    el.textContent = text;
+    el.classList.toggle('error', !!isError);
+}
+
+async function callGetUsers() {
+    try {
+        const { text } = await request('/users');
+        if (!text) {
+            show('getUsersResult', 'Пустой ответ');
+            return;
+        }
+        const data = JSON.parse(text);
+        show('getUsersResult', JSON.stringify(data, null, 2));
+    } catch (e) {
+        show('getUsersResult', 'Ошибка: ' + e.message, true);
+    }
+}
+
+async function callGetUserById() {
+    try {
+        const id = document.getElementById('getUserId').value;
+        const { text } = await request(`/users/${encodeURIComponent(id)}`);
+        if (!text) {
+            show('getUserByIdResult', 'Пользователь не найден (null)');
+        } else {
+            try {
+                const data = JSON.parse(text);
+                show('getUserByIdResult', JSON.stringify(data, null, 2));
+            } catch {
+                show('getUserByIdResult', text);
+            }
+        }
+    } catch (e) {
+        show('getUserByIdResult', 'Ошибка: ' + e.message, true);
+    }
+}
+
+async function callAddUser() {
+    try {
+        const name = document.getElementById('addName').value;
+        const uui = Number(document.getElementById('addUui').value);
+        const { text } = await request('/users', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, uui })
+        });
+        show('addUserResult', text || '(пусто)');
+    } catch (e) {
+        show('addUserResult', 'Ошибка: ' + e.message, true);
+    }
+}
+
+async function callReplaceUser() {
+    try {
+        const id = document.getElementById('putId').value;
+        const name = document.getElementById('putName').value;
+        const uui = Number(document.getElementById('putUui').value);
+        const { text } = await request(`/users/${encodeURIComponent(id)}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, uui })
+        });
+        show('replaceUserResult', text || '(пусто)');
+    } catch (e) {
+        show('replaceUserResult', 'Ошибка: ' + e.message, true);
+    }
+}
+
+async function callPatchUser() {
+    try {
+        const id = document.getElementById('patchId').value;
+        const nameRaw = document.getElementById('patchName').value;
+        const uuiRaw = document.getElementById('patchUui').value;
+
+        const body = {
+            name: nameRaw === '' ? null : nameRaw,
+            uui: uuiRaw === '' ? null : Number(uuiRaw)
+        };
+
+        const { text } = await request(`/users/${encodeURIComponent(id)}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+        });
+        show('patchUserResult', text || '(пусто)');
+    } catch (e) {
+        show('patchUserResult', 'Ошибка: ' + e.message, true);
+    }
+}
+
+async function callDeleteUser() {
+    try {
+        const id = document.getElementById('deleteId').value;
+        const { text } = await request(`/users/${encodeURIComponent(id)}`, {
+            method: 'DELETE'
+        });
+        show('deleteUserResult', text || '(пусто)');
+    } catch (e) {
+        show('deleteUserResult', 'Ошибка: ' + e.message, true);
+    }
+}
+</script>
+
+</body>
+</html>

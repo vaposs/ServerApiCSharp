@@ -36,7 +36,10 @@ namespace server
             // Подключения БД -------------------------------------------------------------------------------------------------------
             ConnectedDataBase(app);
             //  -------------------------------------------------------------------------------------------------------
-
+            
+            // брать файлы с папки wwwrot
+            app.UseDefaultFiles();
+            app.UseStaticFiles();
             
             // ENDPOINTS -------------------------------------------------------------------------------------------------------
             //app.MapGet("/invite", serverResponse.Invite);
@@ -68,7 +71,10 @@ namespace server
 
             app.MapGet("/globalStaticFunction", StaticServerResponse.Invite);
             */
-            app.Run("http://0.0.0.0:5050");
+
+            string? port = Environment.GetEnvironmentVariable("PORT") ?? "8080";
+
+            app.Run($"http://0.0.0.0:{port}}");
         }
 
         private static void ConnectedDataBase(WebApplication app)
