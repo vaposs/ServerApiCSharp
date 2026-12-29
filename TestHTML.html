@@ -55,6 +55,10 @@
             transition: background .2s;
         }
         button:hover { background: #245a94; }
+        button.danger { background: #b00020; }
+        button.danger:hover { background: #8a0019; }
+        button.secondary { background: #4a5568; }
+        button.secondary:hover { background: #3a4452; }
         .result {
             margin-top: 12px;
             background: #f0f3f8;
@@ -82,51 +86,70 @@
 <body>
 
 <h1>Server API Client</h1>
-<p class="subtitle">Клиент для минимального API на <code>http://localhost:5050</code></p>
+<p class="subtitle">Клиент для минимального API на <code>http://localhost:5050</code> (глава 6 — работа с БД)</p>
 
 <div class="grid">
 
-    <!-- /invite -->
+    <!-- GET /users -->
     <div class="card">
-        <h2>GET /invite</h2>
-        <button onclick="callInvite()">Вызвать /invite</button>
-        <div class="result" id="inviteResult">—</div>
+        <h2>GET /users</h2>
+        <button onclick="callGetUsers()">Показать всех пользователей</button>
+        <div class="result" id="getUsersResult">—</div>
     </div>
 
-    <!-- /summ -->
+    <!-- GET /users/{id} -->
     <div class="card">
-        <h2>GET /summ</h2>
-        <label>a</label>
-        <input type="number" id="summA" value="5">
-        <label>b</label>
-        <input type="number" id="summB" value="3">
-        <label>operation</label>
-        <select id="summOp">
-            <option value="+">+</option>
-            <option value="-">-</option>
-            <option value="*">*</option>
-            <option value="/">/</option>
-        </select>
-        <button onclick="callSumm()">Вызвать /summ</button>
-        <div class="result" id="summResult">—</div>
+        <h2>GET /users/{id}</h2>
+        <label>id</label>
+        <input type="number" id="getUserId" placeholder="1">
+        <button onclick="callGetUserById()">Получить пользователя</button>
+        <div class="result" id="getUserByIdResult">—</div>
     </div>
 
-    <!-- /addUser -->
+    <!-- POST /users -->
     <div class="card">
-        <h2>POST /addUser</h2>
+        <h2>POST /users</h2>
         <label>name</label>
-        <input type="text" id="userName" placeholder="Иван">
+        <input type="text" id="addName" placeholder="Иван">
         <label>uui</label>
-        <input type="text" id="userUui" placeholder="12345">
-        <button onclick="callAddUser()">Вызвать /addUser</button>
+        <input type="number" id="addUui" placeholder="12345">
+        <button onclick="callAddUser()">Добавить пользователя</button>
         <div class="result" id="addUserResult">—</div>
     </div>
 
-    <!-- /showAllUsers -->
+    <!-- PUT /users/{id} -->
     <div class="card">
-        <h2>GET /showAllUsers</h2>
-        <button onclick="callShowAllUsers()">Вызвать /showAllUsers</button>
-        <div class="result" id="showAllUsersResult">—</div>
+        <h2>PUT /users/{id}</h2>
+        <label>id</label>
+        <input type="number" id="putId" placeholder="1">
+        <label>name</label>
+        <input type="text" id="putName" placeholder="Пётр">
+        <label>uui</label>
+        <input type="number" id="putUui" placeholder="54321">
+        <button onclick="callReplaceUser()">Заменить пользователя</button>
+        <div class="result" id="replaceUserResult">—</div>
+    </div>
+
+    <!-- PATCH /users/{id} -->
+    <div class="card">
+        <h2>PATCH /users/{id}</h2>
+        <label>id</label>
+        <input type="number" id="patchId" placeholder="1">
+        <label>name (необязательно)</label>
+        <input type="text" id="patchName" placeholder="Новое имя">
+        <label>uui (необязательно)</label>
+        <input type="number" id="patchUui" placeholder="99999">
+        <button onclick="callPatchUser()">Частично обновить</button>
+        <div class="result" id="patchUserResult">—</div>
+    </div>
+
+    <!-- DELETE /users/{id} -->
+    <div class="card">
+        <h2>DELETE /users/{id}</h2>
+        <label>id</label>
+        <input type="number" id="deleteId" placeholder="1">
+        <button class="danger" onclick="callDeleteUser()">Удалить пользователя</button>
+        <div class="result" id="deleteUserResult">—</div>
     </div>
 
 </div>
@@ -140,8 +163,11 @@ const BASE = 'http://localhost:5050';
 
 async function request(url, options) {
     const res = await fetch(BASE + url, options);
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    return res;
+    const text = await res.text();
+    if (!res.ok) {
+        throw new Error('HTTP ' + res.status + (text ? ' — ' + text : ''));
+    }
+    return { res, text };
 }
 
 function show(id, text, isError) {
@@ -150,50 +176,101 @@ function show(id, text, isError) {
     el.classList.toggle('error', !!isError);
 }
 
-async function callInvite() {
+async function callGetUsers() {
     try {
-        const res = await request('/invite');
-        const text = await res.text();
-        show('inviteResult', text);
+        const { text } = await request('/users');
+        if (!text) {
+            show('getUsersResult', 'Пустой ответ');
+            return;
+        }
+        const data = JSON.parse(text);
+        show('getUsersResult', JSON.stringify(data, null, 2));
     } catch (e) {
-        show('inviteResult', 'Ошибка: ' + e.message, true);
+        show('getUsersResult', 'Ошибка: ' + e.message, true);
     }
 }
 
-async function callSumm() {
+async function callGetUserById() {
     try {
-        const a = document.getElementById('summA').value;
-        const b = document.getElementById('summB').value;
-        const op = encodeURIComponent(document.getElementById('summOp').value);
-        const res = await request(`/summ?a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}&operation=${op}`);
-        const text = await res.text();
-        show('summResult', text);
+        const id = document.getElementById('getUserId').value;
+        const { text } = await request(`/users/${encodeURIComponent(id)}`);
+        if (!text) {
+            show('getUserByIdResult', 'Пользователь не найден (null)');
+        } else {
+            try {
+                const data = JSON.parse(text);
+                show('getUserByIdResult', JSON.stringify(data, null, 2));
+            } catch {
+                show('getUserByIdResult', text);
+            }
+        }
     } catch (e) {
-        show('summResult', 'Ошибка: ' + e.message, true);
+        show('getUserByIdResult', 'Ошибка: ' + e.message, true);
     }
 }
 
 async function callAddUser() {
     try {
-        const name = document.getElementById('userName').value;
-        const uui = document.getElementById('userUui').value;
-        const res = await request(`/addUser?name=${encodeURIComponent(name)}&uui=${encodeURIComponent(uui)}`, {
-            method: 'POST'
+        const name = document.getElementById('addName').value;
+        const uui = Number(document.getElementById('addUui').value);
+        const { text } = await request('/users', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, uui })
         });
-        const text = await res.text();
-        show('addUserResult', 'Пользователь добавлен. Ответ: ' + (text || '(пусто)'));
+        show('addUserResult', text || '(пусто)');
     } catch (e) {
         show('addUserResult', 'Ошибка: ' + e.message, true);
     }
 }
 
-async function callShowAllUsers() {
+async function callReplaceUser() {
     try {
-        const res = await request('/showAllUsers');
-        const data = await res.json();
-        show('showAllUsersResult', JSON.stringify(data, null, 2));
+        const id = document.getElementById('putId').value;
+        const name = document.getElementById('putName').value;
+        const uui = Number(document.getElementById('putUui').value);
+        const { text } = await request(`/users/${encodeURIComponent(id)}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, uui })
+        });
+        show('replaceUserResult', text || '(пусто)');
     } catch (e) {
-        show('showAllUsersResult', 'Ошибка: ' + e.message, true);
+        show('replaceUserResult', 'Ошибка: ' + e.message, true);
+    }
+}
+
+async function callPatchUser() {
+    try {
+        const id = document.getElementById('patchId').value;
+        const nameRaw = document.getElementById('patchName').value;
+        const uuiRaw = document.getElementById('patchUui').value;
+
+        const body = {
+            name: nameRaw === '' ? null : nameRaw,
+            uui: uuiRaw === '' ? null : Number(uuiRaw)
+        };
+
+        const { text } = await request(`/users/${encodeURIComponent(id)}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+        });
+        show('patchUserResult', text || '(пусто)');
+    } catch (e) {
+        show('patchUserResult', 'Ошибка: ' + e.message, true);
+    }
+}
+
+async function callDeleteUser() {
+    try {
+        const id = document.getElementById('deleteId').value;
+        const { text } = await request(`/users/${encodeURIComponent(id)}`, {
+            method: 'DELETE'
+        });
+        show('deleteUserResult', text || '(пусто)');
+    } catch (e) {
+        show('deleteUserResult', 'Ошибка: ' + e.message, true);
     }
 }
 </script>

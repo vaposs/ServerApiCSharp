@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("TestSwagger")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+789d98a6c8d535158df2ab14d806111015796ac4")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+16573961a2e113fb88201db676bf14b8796e6a43")]
 [assembly: System.Reflection.AssemblyProductAttribute("TestSwagger")]
 [assembly: System.Reflection.AssemblyTitleAttribute("TestSwagger")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
