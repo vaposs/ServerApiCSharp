@@ -92,7 +92,7 @@ namespace server
                 else
                 {
                     Atentions($"Подключение к БД: {canConnect}.", ConsoleColor.Red);
-                    Environment.Exit(1);
+                    //Environment.Exit(1);
                 }
             }
         }
