@@ -34,6 +34,12 @@
             border-bottom: 2px solid #eef0f4;
             padding-bottom: 8px;
         }
+        .desc {
+            font-size: 13px;
+            color: #555;
+            margin: 4px 0 12px;
+            line-height: 1.4;
+        }
         label { display: block; margin: 10px 0 4px; font-size: 14px; color: #444; }
         input, select {
             width: 100%;
@@ -86,13 +92,16 @@
 <body>
 
 <h1>Server API Client</h1>
-<p class="subtitle">Клиент для минимального API на <code>http://localhost:5050</code> (глава 6 — работа с БД)</p>
+<p class="subtitle">
+    Клиент для минимального API на <code id="apiBase"></code> (глава 6 — работа с БД)
+</p>
 
 <div class="grid">
 
     <!-- GET /users -->
     <div class="card">
         <h2>GET /users</h2>
+        <p class="desc">Возвращает список всех пользователей из таблицы <code>Users</code>.</p>
         <button onclick="callGetUsers()">Показать всех пользователей</button>
         <div class="result" id="getUsersResult">—</div>
     </div>
@@ -100,6 +109,7 @@
     <!-- GET /users/{id} -->
     <div class="card">
         <h2>GET /users/{id}</h2>
+        <p class="desc">Находит одного пользователя по первичному ключу <code>Id</code> (не по UUI).</p>
         <label>id</label>
         <input type="number" id="getUserId" placeholder="1">
         <button onclick="callGetUserById()">Получить пользователя</button>
@@ -109,6 +119,7 @@
     <!-- POST /users -->
     <div class="card">
         <h2>POST /users</h2>
+        <p class="desc">Создаёт нового пользователя. Тело запроса — JSON <code>{ "name": "...", "uui": 123 }</code>. <code>Id</code> генерирует БД.</p>
         <label>name</label>
         <input type="text" id="addName" placeholder="Иван">
         <label>uui</label>
@@ -120,6 +131,7 @@
     <!-- PUT /users/{id} -->
     <div class="card">
         <h2>PUT /users/{id}</h2>
+        <p class="desc">Полностью заменяет поля пользователя с указанным <code>id</code> (name и uui обязательны).</p>
         <label>id</label>
         <input type="number" id="putId" placeholder="1">
         <label>name</label>
@@ -133,6 +145,7 @@
     <!-- PATCH /users/{id} -->
     <div class="card">
         <h2>PATCH /users/{id}</h2>
+        <p class="desc">Частично обновляет пользователя: можно передать только <code>name</code>, только <code>uui</code>, или оба поля.</p>
         <label>id</label>
         <input type="number" id="patchId" placeholder="1">
         <label>name (необязательно)</label>
@@ -146,6 +159,7 @@
     <!-- DELETE /users/{id} -->
     <div class="card">
         <h2>DELETE /users/{id}</h2>
+        <p class="desc">Удаляет пользователя по <code>Id</code>. Если такого нет — вернёт сообщение «не существует».</p>
         <label>id</label>
         <input type="number" id="deleteId" placeholder="1">
         <button class="danger" onclick="callDeleteUser()">Удалить пользователя</button>
@@ -154,12 +168,14 @@
 
 </div>
 
-<a class="swagger-link" href="http://localhost:5050/swagger" target="_blank">
+<a class="swagger-link" href="/swagger" target="_blank">
     Открыть Swagger UI →
 </a>
 
 <script>
-const BASE = 'http://localhost:5050';
+const BASE = '';
+
+document.getElementById('apiBase').textContent = window.location.origin;
 
 async function request(url, options) {
     const res = await fetch(BASE + url, options);
